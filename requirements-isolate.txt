@@ -1,0 +1,11 @@
+# OPTIONAL — enables the "Isolate subject" toggle and "Fine" line weight on the
+# clean-line style (this is what makes output match a clean coloring-book look).
+# Install with:  pip install -r requirements-isolate.txt
+#
+# The u2net background-removal model (~176MB) downloads automatically from a
+# GitHub release on first use. Without these, the toggle safely no-ops and the
+# whole frame is drawn at natural line width.
+
+rembg>=2.0.50          # salient-subject background removal (u2net)
+onnxruntime>=1.17      # runs the u2net model on CPU
+scikit-image>=0.22     # skeletonize() for the uniform "Fine" stroke

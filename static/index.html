@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sketchify — turn a photo into a drawing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+</head>
+<body>
+  <!-- hidden SVG defs: hand-drawn wobble filter + paper grain -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="rough">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="roughsoft">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="trail" aria-hidden="true"></canvas>
+  <div class="marks" aria-hidden="true"></div>
+
+  <header class="masthead reveal-load">
+    <a class="wordmark" href="/">
+      <img class="brand-logo" src="/static/logo.png" alt="Sketchify" />
+    </a>
+    <p class="tagline">photo in, drawing out <span class="tag-note">— no filters, promise</span></p>
+  </header>
+
+  <main class="workspace">
+    <section class="stage frame-card reveal-load" aria-label="Preview">
+      <div class="frame" aria-hidden="true"></div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add a photo">
+        <div class="dz-inner">
+          <span class="dz-plus">＋</span>
+          <p class="dz-title">Drop a photo here</p>
+          <p class="dz-sub">or click to browse — JPG, PNG, WebP</p>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </div>
+
+      <div id="reveal" class="reveal hidden" aria-label="Compare original and sketch">
+        <img id="baseImg" class="reveal-base" alt="Your sketch" />
+        <div id="topWrap" class="reveal-top"><img id="topImg" class="reveal-top-img" alt="Your original photo" /></div>
+        <div id="handle" class="reveal-handle" role="slider" aria-label="Reveal slider"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+          <span class="handle-grip"></span>
+        </div>
+        <span class="reveal-tag tag-left">photo</span>
+        <span class="reveal-tag tag-right">sketch</span>
+      </div>
+
+      <div id="spinner" class="spinner hidden" aria-live="polite">
+        <span class="pencil-loader"></span><span class="spin-text">drawing…</span>
+      </div>
+    </section>
+
+    <aside class="controls frame-card reveal-load">
+      <div class="frame" aria-hidden="true"></div>
+
+      <div class="ctl-block">
+        <p class="ctl-label"><span class="num">1</span> Style</p>
+        <div class="segmented" id="styleSeg" role="tablist">
+          <button class="seg-btn is-active" data-style="clean_line" role="tab">Clean line</button>
+          <button class="seg-btn" data-style="pencil" role="tab">Pencil</button>
+        </div>
+        <p class="ctl-hint" id="styleHint">Crisp contour lines, the way you'd ink an outline.</p>
+      </div>
+
+      <div class="ctl-block">
+        <p class="ctl-label"><span class="num">2</span> Shading</p>
+        <div class="segmented" id="shadeSeg">
+          <button class="seg-btn is-active" data-shade="false">No shade</button>
+          <button class="seg-btn" data-shade="true">Shade</button>
+        </div>
+        <p class="ctl-hint" id="shadeHint">Lines only — clean and minimal.</p>
+      </div>
+
+      <div class="ctl-block cleanline-only">
+        <p class="ctl-label"><span class="num">3</span> Background</p>
+        <div class="segmented" id="isolateSeg">
+          <button class="seg-btn is-active" data-isolate="true">Isolate subject</button>
+          <button class="seg-btn" data-isolate="false">Keep all</button>
+        </div>
+        <p class="ctl-hint">Removes the background so only the subject is drawn.</p>
+      </div>
+
+      <div class="ctl-block cleanline-only">
+        <p class="ctl-label"><span class="num">4</span> Line weight</p>
+        <div class="segmented seg-three" id="weightSeg">
+          <button class="seg-btn is-active" data-weight="fine">Fine</button>
+          <button class="seg-btn" data-weight="medium">Medium</button>
+          <button class="seg-btn" data-weight="bold">Bold</button>
+        </div>
+      </div>
+
+      <div class="ctl-block">
+        <p class="ctl-label"><span class="num">5</span> Detail <span class="ctl-val" id="detailVal">55</span></p>
+        <input id="detail" class="slider" type="range" min="0" max="100" value="55" />
+        <div class="slider-ends"><span>minimal</span><span>detailed</span></div>
+      </div>
+
+      <button id="renderBtn" class="btn-primary" disabled>
+        <span class="btn-scribble"></span>Make sketch
+      </button>
+      <a id="downloadBtn" class="btn-ghost hidden" download="sketch.png">Download PNG</a>
+      <p id="errorMsg" class="error hidden"></p>
+    </aside>
+  </main>
+
+  <footer class="footer reveal-load">
+    <span>drawn with python · fastapi + opencv</span>
+  </footer>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

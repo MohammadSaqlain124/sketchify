@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+uploads/*
+outputs/*
+!uploads/.gitkeep
+!outputs/.gitkeep
+# neural weights are large — keep them out of git
+models/informative_drawings/**/*.pth
+models/informative_drawings/model.py
+# local test images
+*.jpg
+*.jpeg
+*.png
+!static/**
